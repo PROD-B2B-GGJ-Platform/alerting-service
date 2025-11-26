@@ -1,0 +1,38 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alerting-service
+  namespace: framework-cluster
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: alerting-service
+  template:
+    metadata:
+      labels:
+        app: alerting-service
+    spec:
+      containers:
+      - name: alerting-service
+        image: ghcr.io/prod-b2b-ggj-platform/alerting-service:10.0.0.1
+        ports:
+        - containerPort: 8103
+        env:
+        - name: SERVER_ADDRESS
+          value: ":8103"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8103
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8103
